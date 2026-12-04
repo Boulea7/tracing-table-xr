@@ -8,3 +8,19 @@ local.properties
 !app/src/main/res/drawable-nodpi/*.png
 !app/src/main/res/mipmap-xxxhdpi/*.png
 !calibration/*.pdf
+
+# Android / Gradle outputs
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Python helper scripts (artwork / calibration / store tooling)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# macOS / editor
+.DS_Store
+*.swp

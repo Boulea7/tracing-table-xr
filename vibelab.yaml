@@ -1,0 +1,108 @@
+# =============================================================================
+# 描图台 Tracing Table — PICO Vibe Lab / PICO Space Program submission manifest
+# -----------------------------------------------------------------------------
+# Read by the official @picoxr/pico-release-cli-cn (vibelab.yaml) and by the
+# repo checker (run from this repository root; replace <vibelab-starter> with
+# your local checkout of the Vibe Lab rules starter):
+#   python3 -I <vibelab-starter>/tools/vibelab_check.py .
+# Rules baseline: <vibelab-starter>/tools/vibelab_rules.json (evidence 2026-12-04).
+#
+# This repository is the standalone packaging of the examples/tracing-table
+# example from pico-space-pro-kit at commit 114d087. The shared Geometry source
+# is vendored in-tree (app/src/main/kotlin/dev/spacepro/measure/Geometry.kt,
+# MIT; see THIRD_PARTY_NOTICES.md). The app is debug-signed only in local
+# builds; no signing secrets or release signing config are committed, and the
+# release signature is applied later by a script outside this repository.
+#
+# Owner items still to complete before the China-store submission (kept out of
+# this manifest's string fields; placeholders live in PRIVACY.md): publisher
+# legal entity, verified privacy/contact email, public HTTPS privacy URL,
+# effective date and age rating; create the public GitHub repo
+# Boulea7/tracing-table-xr, push main, and lock build.commit_sha to the frozen
+# 40-char HEAD (or let the CLI use local HEAD).
+# =============================================================================
+
+app:
+  # pico-release-cli add writes the numeric App ID after creating the cloud draft.
+  id: null
+  name: "描图台 Tracing Table"
+  slogan: "把参考图叠到真实纸面：三点标定、调透明度大小旋转，照着描线。"
+  # 1-1000 字符；Markdown 仅允许 H1-H3、加粗、有序/无序列表、超链接、代码块。
+  # 首行为团队既定的 Space Program 参赛前缀（与 wordspace-xr / tracespace-xr 等一致）。
+  description: |
+    【PICO Space Program 参赛作品】
+    描图台 Tracing Table 是面向 PICO Space Pro 的开源空间描图工具（Kotlin + PICO Spatial SDK 6.3.4 Spatial Compose，MIT 许可）：把自己的参考图叠在真实纸张、画板或墙面上，调好透明度、大小与旋转，照着描线，随时隐藏图层查看笔迹。
+    - 选图：内置原创银杏线稿与 100×100 毫米打印校准图；经 Android 系统文件选择器打开本机图片或 U 盘图片，也支持其他应用的「打开方式 / 分享」送入；图片只在头显本机解码，长边最多 2048 像素。
+    - 三点标定：授予 PICO 空间数据权限后进入彩色透视 Stage，开口双色刻线准星对准纸角，3 秒倒计时依次记录左上、右上、左下三个同平面角点，按米制建立纸面坐标系；两条边允许 2 厘米至 3 米。
+    - 描图调节：透明度、大小 25%–200%、旋转 ±180°（1° 步进且保持原比例）、一键隐藏/恢复参考图与重置标定；头姿超过 300 毫秒未更新、锚点移除、边界不再覆盖或基准变动超过 1 毫米时自动撤销过期叠加。
+    - 已验证：JDK 21 离线构建 testDebugUnitTest 与 assembleDebug/assembleRelease 通过；3 个 JVM 测试类 14 个用例全部通过；选图窗口与准星画面为 Android 离屏渲染。真实纸面对齐精度、漂移与佩戴辨识距离仍需 PICO Space Pro 真机复验。
+    - 隐私：Manifest 仅声明 com.picovr.permission.SPATIAL_DATA，无 INTERNET、相机、麦克风或存储权限，无账号、无统计 SDK、无网络请求；详见仓库 PRIVACY.md。
+    仓库：https://github.com/Boulea7/tracing-table-xr
+
+  # CLI yaml 路线：去重后恰好 1 个官方 11 预设键；描图台是绘画/手工创作工具，
+  # 最贴近 utility（与 spatialfiles-xr / lamp-letters-xr 同口径）。
+  # 网页表单可另加每个 <=10 字符的自定义标签：描图、线稿、绘画、手工、参考图。
+  tags:
+    - vibelab_server_vibe_app_tag_utility
+  category: application          # application | game（网页表单选「应用」）
+  icon: store/icon-1024.png       # 1024x1024 PNG <=4 MiB（所有者准备的平面图标；CLI 接受 png）
+  landscape: store/poster-2560x1440.jpg   # 2560x1440 JPG <=5 MiB（必填；所有者宽幅海报）
+  # 所有者 2026-12-04 国区上架材料，全部精确 2560x1440 JPG、每张约 0.2 MiB：
+  #   detail-1 = 01-选择参考图；detail-2 = 02-三角标定；detail-3 = 03-调节叠图；
+  #   detail-4 = 04-空间权限说明；detail-5 = 05-亮暗纸角（合成纸底准星渲染对比，图内已标注）。
+  detail_images:
+    - store/detail-1.jpg
+    - store/detail-2.jpg
+    - store/detail-3.jpg
+    - store/detail-4.jpg
+    - store/detail-5.jpg
+  videos: []                      # 选填；真机录屏就绪后可加 <=3 个 MP4
+
+version:
+  name: "0.1.2"                   # 与 app/build.gradle.kts versionName 一致（versionCode 3）
+  notes: |
+    描图台 Tracing Table 0.1.2 首个独立开源仓库版本（PICO Space Program 参赛版）：
+    - 选图窗口：内置原创银杏线稿与 900×900 校准位图；SAF 系统文件选择器打开图片（含 U 盘），ImageDecoder 本机解码、sRGB、长边不超过 2048；支持 ACTION_VIEW/ACTION_SEND 外部图片；对支持的提供方保存持久读取授权，U 盘接回后可「重新读取」，换图或切回内置线稿时释放旧授权。
+    - 三点纸面标定：PICO Spatial SDK 6.3.4 PlaneTrackingManager 平面三角形与 HMDTrackingProvider 头姿；四条深浅双色刻线的开口准星（8 毫米方框、中心留空可见纸角）；3 秒倒计时依次取左上、右上、左下，边距 2 厘米至 3 米，含同平面、直角、重复/交叉多边形校验与中文引导。
+    - 描图控制台：透明度、25%–200% 大小、±180° 旋转 1° 步进、隐藏/恢复、重置；参考图经透明 AttachmentPanel 固定到标定矩形，宽高适配、中心旋转与裁切均在纸面坐标系完成；跟踪暂停、头姿 300 毫秒超时、锚点移除、边界不覆盖标定点或基准移动 1 毫米即清除叠加。
+    - 工程与测试：Kotlin + Spatial Compose，compileSdk/targetSdk/minSdk 均为 35，仅 arm64-v8a，useLegacyPackaging=false；14 个 JVM 单元测试（几何 9、准星像素 3、场景朝向 2）全部通过，另有 3 个 androidTest 设备测试需连接头显运行；应用代码 MIT 许可，共享 Geometry 几何文件以 MIT 逐字 vendored 并附 THIRD_PARTY_NOTICES.md。
+  # 不填 contact_email：联系方式走公开 GitHub Issues 与发行方商店字段。
+  review_notes: "本地验证（JDK 21 Temurin + Android SDK 35 + Gradle 8.13，--offline）：./gradlew testDebugUnitTest assembleDebug 与 assembleRelease 均 BUILD SUCCESSFUL；3 个 JVM 测试类共 14 个用例 0 失败 0 跳过；app-debug.apk 约 29.7 MiB、app-release-unsigned.apk 约 23.7 MiB（工程无签名配置，release 产物未签名，由仓库外脚本后续签名）；aapt2 核验 APK 权限仅 com.picovr.permission.SPATIAL_DATA 与自动生成的 DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION；vibelab_check.py 自检 FAIL 0。审核路径（PICO Space Pro、均匀光照平坦表面、普通纸与铅笔）：1) 启动在选图窗口查看内置银杏线稿，经系统文件选择器选一张无个人信息的图片确认预览与文件名，并测系统打开/分享入口；2) 点「标定纸面」先拒绝空间数据权限，确认仍可选图且出现补开权限引导，再在本人授权设备允许；3) 纸放稳后按倒计时依次对准左上、右上、左下，确认透视中出现参考图；4) 调节透明度、大小、旋转，隐藏再恢复，用浅纸与深纸检查空心准星能否看清纸角与笔迹；5) 退出重进核对图片引用。真实平面跟踪精度、漂移与佩戴时可辨识距离需用最终签名包和实体纸复验；detail-5 为合成纸底上的准星真实渲染对比，画面已标注合成纸样，不是真机截图。"
+
+build:
+  repo_url: https://github.com/Boulea7/tracing-table-xr
+  repo_visibility: public
+  # commit_sha 省略时 pico-release-cli 使用本地 HEAD；网页表单需在冻结提交后填
+  # `git rev-parse HEAD` 的 40 位 SHA。本任务约束不 push、不添加 remote。
+  tech_stack: android_spatial      # android_spatial | unity | ue | godot
+  ai_tool: "Claude Code"           # 预设值；本作品的示例开发与本次独立仓打包均在 Claude Code 工作流完成
+  # 如实描述生产链路：团队工作流以 Haiku 承担大规模扇出与机械步骤，Sonnet/Opus
+  # 用于关键设计、构建与审查（与 wordspace-xr / tracespace-xr 清单口径一致）。
+  ai_model: "Claude Code 多代理链路：Haiku 大规模扇出，Sonnet/Opus 关键构建与审查"
+  # 只声明代码已实现、由 PICO Spatial 设计组件与平台交互承载的手柄/射线能力；
+  # 混合现实平面跟踪虽已实现并有 JVM 几何测试，但真机精度尚未复验，按团队口径
+  # 暂不勾选 mixed_reality；注视+捏合/眼动/手势同样待 Space Pro 真机验证。
+  features:
+    - controller_support
+  teammates: []                    # 单人开发
+
+  # ---- 以下为团队 CI/校验器扩展，官方 CLI 会忽略 ----
+  working_dir: "."                 # 仓库根即 Gradle 工程根（单 Application module）
+  command: "./gradlew :app:testDebugUnitTest :app:assembleRelease"
+  apk_path: "app/build/outputs/apk/release/app-release-unsigned.apk"
+  abi:
+    - "arm64-v8a"
+  min_sdk: 35                      # 与 app/build.gradle.kts 一致（PICO Space Pro / Android 16）
+  compile_sdk: 35
+  target_sdk: 35
+  page_size_kb: 16                 # useLegacyPackaging=false；release APK 过 zipalign -P 16 与 ELF 校验
+
+spatial:
+  sdk: "com.pico.spatial:bom:6.3.4"
+  icon_spec: "PXRC-Package-R1001"  # Manifest 已声明 icon.3d.list / icon.sdf.list 三层 1024 图标
+  experimental_api: true           # Manifest 已声明 pico.spatial.use_experimental_api=1
+  containers:
+    - id: "MainPlanarWindow"       # AndroidManifest 中 TracingActivity 的 windowcontainer.id（默认 680x480 dp planar）
+      form: "planar"
+    - id: "TracePaperStage"        # TracingApp.kt 中 Stage(id="TracePaperStage", Immersion(0,0,100), StageStyle.Mixed)
+      form: "stage"
