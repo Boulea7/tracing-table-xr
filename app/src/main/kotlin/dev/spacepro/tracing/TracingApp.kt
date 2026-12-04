@@ -189,7 +189,9 @@ private fun PaperStage(reference: TraceReference, reportFailure: () -> Unit) {
     LaunchedEffect(seconds, active, tracker, permitted, failed) {
         if (seconds > 0 && active && permitted && !failed) {
             delay(1000)
-            if (seconds == 1) { seconds = 0; tracker.mark() } else seconds--
+            val tick = countdownTick(seconds)
+            seconds = tick.nextSeconds
+            if (tick.captureCorner) tracker.mark()
         }
     }
     val ready = active && permitted && !failed
