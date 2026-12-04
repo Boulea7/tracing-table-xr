@@ -35,7 +35,7 @@ app:
     - 选图：内置原创银杏线稿与 100×100 毫米打印校准图；经 Android 系统文件选择器打开本机图片或 U 盘图片，也支持其他应用的「打开方式 / 分享」送入；图片只在头显本机解码，长边最多 2048 像素。
     - 三点标定：授予 PICO 空间数据权限后进入彩色透视 Stage，开口双色刻线准星对准纸角，3 秒倒计时依次记录左上、右上、左下三个同平面角点，按米制建立纸面坐标系；两条边允许 2 厘米至 3 米。
     - 描图调节：透明度、大小 25%–200%、旋转 ±180°（1° 步进且保持原比例）、一键隐藏/恢复参考图与重置标定；头姿超过 300 毫秒未更新、锚点移除、边界不再覆盖或基准变动超过 1 毫米时自动撤销过期叠加。
-    - 已验证：JDK 21 离线构建 testDebugUnitTest 与 assembleDebug/assembleRelease 通过；3 个 JVM 测试类 14 个用例全部通过；选图窗口与准星画面为 Android 离屏渲染。真实纸面对齐精度、漂移与佩戴辨识距离仍需 PICO Space Pro 真机复验。
+    - 已验证：JDK 21 离线构建 testDebugUnitTest 与 assembleDebug/assembleRelease 通过；6 个 JVM 测试类 27 个用例全部通过；选图窗口与准星画面为 Android 离屏渲染。真实纸面对齐精度、漂移、第二窗口真机同屏与佩戴辨识距离仍需 PICO Space Pro 真机复验。
     - 隐私：Manifest 仅声明 com.picovr.permission.SPATIAL_DATA，无 INTERNET、相机、麦克风或存储权限，无账号、无统计 SDK、无网络请求；详见仓库 PRIVACY.md。
     仓库：https://github.com/Boulea7/tracing-table-xr
 
@@ -61,13 +61,13 @@ app:
 version:
   name: "0.1.2"                   # 与 app/build.gradle.kts versionName 一致（versionCode 3）
   notes: |
-    描图台 Tracing Table 0.1.2 首个独立开源仓库版本（PICO Space Program 参赛版）：
-    - 选图窗口：内置原创银杏线稿与 900×900 校准位图；SAF 系统文件选择器打开图片（含 U 盘），ImageDecoder 本机解码、sRGB、长边不超过 2048；支持 ACTION_VIEW/ACTION_SEND 外部图片；对支持的提供方保存持久读取授权，U 盘接回后可「重新读取」，换图或切回内置线稿时释放旧授权。
-    - 三点纸面标定：PICO Spatial SDK 6.3.4 PlaneTrackingManager 平面三角形与 HMDTrackingProvider 头姿；四条深浅双色刻线的开口准星（8 毫米方框、中心留空可见纸角）；3 秒倒计时依次取左上、右上、左下，边距 2 厘米至 3 米，含同平面、直角、重复/交叉多边形校验与中文引导。
-    - 描图控制台：透明度、25%–200% 大小、±180° 旋转 1° 步进、隐藏/恢复、重置；参考图经透明 AttachmentPanel 固定到标定矩形，宽高适配、中心旋转与裁切均在纸面坐标系完成；跟踪暂停、头姿 300 毫秒超时、锚点移除、边界不覆盖标定点或基准移动 1 毫米即清除叠加。
-    - 工程与测试：Kotlin + Spatial Compose，compileSdk/targetSdk/minSdk 均为 35，仅 arm64-v8a，useLegacyPackaging=false；14 个 JVM 单元测试（几何 9、准星像素 3、场景朝向 2）全部通过，另有 3 个 androidTest 设备测试需连接头显运行；应用代码 MIT 许可，共享 Geometry 几何文件以 MIT 逐字 vendored 并附 THIRD_PARTY_NOTICES.md。
+    描图台 Tracing Table 0.1.2（PICO Space Program 参赛版，首个独立开源仓库版本）：
+    - 选图：内置原创银杏线稿与 900×900 校准位图；SAF 选择器打开本机/U 盘图片，ImageDecoder 本机解码、sRGB、长边≤2048；支持 ACTION_VIEW/SEND 分享；持久读授权可恢复上次文档，U 盘接回可「重新读取」，换图或切样例释放旧授权。
+    - 标定：PICO Spatial SDK 6.3.4 PlaneTrackingManager 平面三角形 + HMDTrackingProvider 头姿；开口双色准星（8 mm 方框、中心留空可见纸角）；3 秒倒计时取左上/右上/左下，边距 2 cm–3 m，含同平面、直角、共线校验与中文引导；头姿 300 ms 超时、锚点移除、边界不覆盖或基准移动 1 mm 即清除叠加。
+    - 调节与多窗口：透明度（滑块数值为透明程度 0–100%）、大小 25%–200%、旋转 ±180° 1° 步进且保比例；隐藏/恢复、重置；参考图经透明 AttachmentPanel 固定到标定矩形。除主选图窗 MainPlanarWindow（680×480 dp）与 TracePaperStage Mixed 舞台（参考图/HUD/准星三个 AttachmentPanel）外，新增第二 Planar 窗口 trace_calibration_console（440×640 dp），与 Stage HUD 共享 TraceSession，进度/边长实时显示、滑块双向同步；W2 真机待验。
+    - 工程：Kotlin + Spatial Compose，SDK 35，仅 arm64-v8a，useLegacyPackaging=false；27 个 JVM 测试（6 类：几何 9、准星 3、场景 2、倒计时 5、浸泡 3、状态窗 5）0 失败，另有 3 个 androidTest 待设备运行；MIT 许可，Geometry.kt 逐字 vendored 并附 THIRD_PARTY_NOTICES；文档 docs/SPEC.md、ROADSHOW.md、SOAK_CHECKLIST.md。
   # 不填 contact_email：联系方式走公开 GitHub Issues 与发行方商店字段。
-  review_notes: "本地验证（JDK 21 Temurin + Android SDK 35 + Gradle 8.13，--offline）：./gradlew testDebugUnitTest assembleDebug 与 assembleRelease 均 BUILD SUCCESSFUL；3 个 JVM 测试类共 14 个用例 0 失败 0 跳过；app-debug.apk 约 29.7 MiB、app-release-unsigned.apk 约 23.7 MiB（工程无签名配置，release 产物未签名，由仓库外脚本后续签名）；aapt2 核验 APK 权限仅 com.picovr.permission.SPATIAL_DATA 与自动生成的 DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION；vibelab_check.py 自检 FAIL 0。审核路径（PICO Space Pro、均匀光照平坦表面、普通纸与铅笔）：1) 启动在选图窗口查看内置银杏线稿，经系统文件选择器选一张无个人信息的图片确认预览与文件名，并测系统打开/分享入口；2) 点「标定纸面」先拒绝空间数据权限，确认仍可选图且出现补开权限引导，再在本人授权设备允许；3) 纸放稳后按倒计时依次对准左上、右上、左下，确认透视中出现参考图；4) 调节透明度、大小、旋转，隐藏再恢复，用浅纸与深纸检查空心准星能否看清纸角与笔迹；5) 退出重进核对图片引用。真实平面跟踪精度、漂移与佩戴时可辨识距离需用最终签名包和实体纸复验；detail-5 为合成纸底上的准星真实渲染对比，画面已标注合成纸样，不是真机截图。"
+  review_notes: "本地验证（JDK 21 Temurin + Android SDK 35 + Gradle 8.13，--offline）：./gradlew testDebugUnitTest assembleDebug 与 assembleRelease 均 BUILD SUCCESSFUL；6 个 JVM 测试类共 27 个用例 0 失败 0 跳过；app-debug.apk 约 30.0 MiB、app-release-unsigned.apk 约 23.7 MiB（工程无签名配置，release 产物未签名，由仓库外脚本后续签名）；aapt2 核验 APK 权限仅 com.picovr.permission.SPATIAL_DATA 与自动生成的 DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION；vibelab_check.py 自检 FAIL 0。审核路径（PICO Space Pro、均匀光照平坦表面、普通纸与铅笔）：1) 启动在选图窗口查看内置银杏线稿，经系统文件选择器选一张无个人信息的图片确认预览与文件名，并测系统打开/分享入口；2) 点「标定纸面」先拒绝空间数据权限，确认仍可选图且出现补开权限引导，再在本人授权设备允许；3) 纸放稳后按倒计时依次对准左上、右上、左下，确认透视中出现参考图；4) 调节透明度、大小、旋转，隐藏再恢复，用浅纸与深纸检查空心准星能否看清纸角与笔迹；5) 退出重进核对图片引用；6) 点「校准状态窗」打开第二个 WindowContainer（trace_calibration_console），核对三点进度与标定厘米文案，在 W2 与 Stage HUD 各操作一次同一滑块确认同步，并反复开关 W2。真实平面跟踪精度、漂移、W2 真机同屏与佩戴时可辨识距离需用最终签名包和实体纸按 docs/SOAK_CHECKLIST.md 复验；detail-5 为合成纸底上的准星真实渲染对比，画面已标注合成纸样，不是真机截图。"
 
 build:
   repo_url: https://github.com/Boulea7/tracing-table-xr
@@ -103,6 +103,8 @@ spatial:
   experimental_api: true           # Manifest 已声明 pico.spatial.use_experimental_api=1
   containers:
     - id: "MainPlanarWindow"       # AndroidManifest 中 TracingActivity 的 windowcontainer.id（默认 680x480 dp planar）
+      form: "planar"
+    - id: "trace_calibration_console"  # TracingApp.kt 中 WindowContainer(id=ConsoleWindowId, 440x640 dp Planar)，运行时 openWindowContainer 打开
       form: "planar"
     - id: "TracePaperStage"        # TracingApp.kt 中 Stage(id="TracePaperStage", Immersion(0,0,100), StageStyle.Mixed)
       form: "stage"
