@@ -52,12 +52,12 @@ import com.pico.spatial.ui.design.SliderDefaults
 import com.pico.spatial.ui.design.Text
 import kotlin.math.roundToInt
 
-private val Ink = Color(0xFF203632)
-private val MutedInk = Color(0xFF455E58)
-private val Jade = Color(0xFF1B6458)
-private val Frost = Color(0xCCDFEAE5)
-private val Glass = Brush.verticalGradient(listOf(Color(0xF9FFFFFF), Color(0xE8EFF5F2)))
-private val Sheet = RoundedCornerShape(30.dp)
+internal val Ink = Color(0xFF203632)
+internal val MutedInk = Color(0xFF455E58)
+internal val Jade = Color(0xFF1B6458)
+internal val Frost = Color(0xCCDFEAE5)
+internal val Glass = Brush.verticalGradient(listOf(Color(0xF9FFFFFF), Color(0xE8EFF5F2)))
+internal val Sheet = RoundedCornerShape(30.dp)
 
 @Composable
 internal fun TraceWelcome(
@@ -66,6 +66,7 @@ internal fun TraceWelcome(
     detail: String?,
     onPick: () -> Unit,
     onEnter: () -> Unit,
+    onOpenConsole: () -> Unit,
 ) {
     DeskPanel { compact ->
         if (compact) {
@@ -84,6 +85,7 @@ internal fun TraceWelcome(
         Actions {
             TraceButton("选择图片", onPick, enabled = !busy)
             TraceButton("标定纸面", onEnter, enabled = !busy, primary = true)
+            TraceButton("校准状态窗", onOpenConsole, enabled = !busy)
         }
     }
 }
@@ -141,9 +143,9 @@ private fun ReferenceInfo(reference: TraceReference, modifier: Modifier = Modifi
     }
 }
 
-private enum class Adjustment(val title: String) {
-    OPACITY("透明度"), SCALE("大小"), ROTATION("旋转"),
-}
+// Adjustment tabs and their pure range/mapping rules live in TraceSession.kt
+// (TraceAdjustmentKind / TraceAdjustments) so the stage HUD and the second
+// calibration console window share one implementation.
 
 @Composable
 internal fun TraceHud(
@@ -162,6 +164,7 @@ internal fun TraceHud(
     onRotate: (Int) -> Unit,
     onToggle: () -> Unit,
     onExit: () -> Unit,
+    onOpenConsole: () -> Unit,
 ) {
     Column(
         Modifier.width(556.dp).heightIn(max = 400.dp).background(Glass, Sheet)
@@ -184,13 +187,15 @@ internal fun TraceHud(
                 TraceButton(if (countdown > 0) "取消倒计时" else "倒计时取点", onCount,
                     primary = true, enabled = canMark || countdown > 0)
                 if (corner > 0) TraceButton("重新取点", onReset)
+                TraceButton("状态窗", onOpenConsole)
                 TraceButton("退出", onExit)
             }
         } else {
-            OverlayAdjustments(opacity, scale, rotation, onOpacity, onScale, onRotate)
+            TraceAdjustmentPanel(opacity, scale, rotation, onOpacity, onScale, onRotate)
             Actions {
                 TraceButton(if (visible) "隐藏参考图" else "显示参考图", onToggle, primary = true)
                 TraceButton("重新标定", onReset)
+                TraceButton("状态窗", onOpenConsole)
                 TraceButton("退出", onExit)
             }
         }
@@ -217,8 +222,13 @@ private fun CornerGuide(corner: Int) {
     }
 }
 
+/**
+ * Shared adjustment panel used by the stage HUD ([TraceHud]) and the second
+ * calibration console window ([TraceConsoleWindow]); both bind the same
+ * [TraceSession] fields so slider moves are visible in both surfaces.
+ */
 @Composable
-private fun OverlayAdjustments(
+internal fun TraceAdjustmentPanel(
     opacity: Float,
     scale: Float,
     rotation: Int,
@@ -226,37 +236,34 @@ private fun OverlayAdjustments(
     onScale: (Float) -> Unit,
     onRotate: (Int) -> Unit,
 ) {
-    var active by remember { mutableStateOf(Adjustment.OPACITY) }
-    val value = when (active) {
-        Adjustment.OPACITY -> (1f - opacity) * 100f
-        Adjustment.SCALE -> scale * 100f
-        Adjustment.ROTATION -> rotation.toFloat()
-    }
+    var active by remember { mutableStateOf(TraceAdjustmentKind.OPACITY) }
+    val value = TraceAdjustments.sliderValue(active, opacity, scale, rotation)
     val bounds = when (active) {
-        Adjustment.OPACITY -> 0f..100f
-        Adjustment.SCALE -> 25f..200f
-        Adjustment.ROTATION -> -180f..180f
+        TraceAdjustmentKind.OPACITY -> 0f..100f
+        TraceAdjustmentKind.SCALE -> 25f..200f
+        TraceAdjustmentKind.ROTATION -> -180f..180f
     }
     val change: (Float) -> Unit = {
-        val next = it.roundToInt().toFloat().coerceIn(bounds.start, bounds.endInclusive)
+        val next = it.roundToInt().coerceIn(bounds.start.roundToInt(), bounds.endInclusive.roundToInt())
         when (active) {
-            Adjustment.OPACITY -> onOpacity(1f - next / 100f)
-            Adjustment.SCALE -> onScale(next / 100f)
-            Adjustment.ROTATION -> onRotate(next.toInt())
+            TraceAdjustmentKind.OPACITY -> onOpacity(TraceAdjustments.opacityFromTransparencyPercent(next))
+            TraceAdjustmentKind.SCALE -> onScale(TraceAdjustments.scaleFromPercent(next))
+            TraceAdjustmentKind.ROTATION -> onRotate(TraceAdjustments.rotationFromDegrees(next))
         }
     }
     Actions {
-        Adjustment.entries.forEach { choice ->
+        TraceAdjustmentKind.entries.forEach { choice ->
             TraceButton(choice.title, { active = choice }, chosen = choice == active)
         }
     }
-    val unit = if (active == Adjustment.ROTATION) "°" else "%"
+    val unit = if (active == TraceAdjustmentKind.ROTATION) "°" else "%"
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically) {
         TraceButton("−", { change(value - 1f) }, enabled = value > bounds.start,
             description = "减少${active.title}")
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("${value.roundToInt()}$unit", color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Medium)
+            Text("${TraceAdjustments.displayValue(active, opacity, scale, rotation)}$unit",
+                color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Medium)
             Slider(value = value.coerceIn(bounds.start, bounds.endInclusive), onValueChange = change,
                 valueRange = bounds, colors = SliderDefaults.sliderColors(trackColor = Color(0xFFBACDC2),
                     progressColor = Jade, progressHighColor = Ink, thumbColor = Color.White, thumbHighColor = Color.White),
@@ -270,19 +277,19 @@ private fun OverlayAdjustments(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Actions(content: @Composable () -> Unit) {
+internal fun Actions(content: @Composable () -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
 }
 
 @Composable
-private fun Feedback(message: String) {
+internal fun Feedback(message: String) {
     Text(message, color = MutedInk, fontSize = 17.sp,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
 }
 
 @Composable
-private fun TraceButton(
+internal fun TraceButton(
     label: String,
     action: () -> Unit,
     enabled: Boolean = true,
