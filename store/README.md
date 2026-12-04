@@ -41,5 +41,4 @@ pixelHeight` 逐张核验，与 Vibe Lab 规格**完全一致，未做任何缩�
 生效日期、适龄说明；最终签名 APK 的 SHA-256 与版本（当前源码为
 `versionName 0.1.2` / `versionCode 3`，本地构建仅 debug 签名与 unsigned release）；
 国区 Space Pro / Swan 设备项与资质字段。仓库根 [PRIVACY.md](../PRIVACY.md)
-中以 `{{发行主体}}`、`{{隐私联系邮箱}}`、`{{生效日期}}`、`{{适龄分级}}`
-保留这些占位。
+已把发行方与联系渠道写为 GitHub 作者与公开 Issues；商店问卷里的分级等字段由用户在提交时填写。
