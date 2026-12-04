@@ -39,15 +39,9 @@ android {
     }
 }
 
-// Compile the frozen ruler's bounded ray intersection from its source in this repository.
-val sharedPlaneGeometry = tasks.register<Sync>("collectPlaneGeometry") {
-    from(rootProject.file("../spatial-measure/app/src/main/kotlin/dev/spacepro/measure/Geometry.kt"))
-    into(layout.buildDirectory.dir("generated/source/plane-geometry"))
-}
-
-kotlin.sourceSets.named("main") {
-    kotlin.srcDir(sharedPlaneGeometry)
-}
+// The bounded ray intersection used by the paper registration is vendored in this
+// repository at app/src/main/kotlin/dev/spacepro/measure/Geometry.kt (MIT, see
+// THIRD_PARTY_NOTICES.md); no source is read from outside the project tree.
 
 dependencies {
     implementation(libs.androidx.core.ktx)
