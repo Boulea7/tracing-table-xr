@@ -4,7 +4,7 @@
 **代码许可**：MIT License（Copyright (c) 2026 Boulea7），源码仓库 <https://github.com/Boulea7/tracing-table-xr>
 
 > **国区商店发行信息（由发行方在提交前填写，本开源仓库不代填）**：
-> 运营主体：`{{发行主体}}`；隐私联系邮箱：`{{隐私联系邮箱}}`；政策生效日期：`{{生效日期}}`；适龄分级与监护人渠道：`{{适龄分级}}`。
+> 发行方：Boulea7（开源作者）；联系渠道：公开的 GitHub Issues（不要求提供真实姓名、手机号或邮箱）；政策生效日期：2026-12-04；适龄分级：通用绘画/手工工具，无社区、无发布、无账号、无支付，不收集未成年人数据，具体分级以商店问卷为准。
 > 以下数据处理说明与当前源码及构建产物一致；正式签名发行包若改动权限或 SDK，需同步更新本政策。
 
 描图台是一款在 PICO 头显透视空间里把参考图叠到真实纸面、画板或墙面上照着描的工具。本政策说明它如何处理你的图片与空间数据。
@@ -49,13 +49,13 @@
 ## 6. 未成年人保护
 
 - 描图台是通用绘画/手工创作工具，没有社区、聊天、公开发布、账号或支付功能，不针对未成年人收集个人信息；内置内容为原创银杏线稿与通用绘图能力。
-- 国区商店的适龄分级与未成年人监护人渠道以发行方核定并填写的 `{{适龄分级}}` 为准。
+- 商店分级以商店问卷填写结果为准；本应用无社区、无发布、无账号、无支付功能，也不收集任何个人数据。
 
 ## 7. 你的权利与联系
 
 - 你可以通过系统设置管理空间数据权限、清除应用数据；原始文件始终由你的文件提供方管理。
 - 开源仓库的问题与反馈请通过 GitHub Issues：<https://github.com/Boulea7/tracing-table-xr/issues>（提交 Issue 时请勿附上个人敏感信息）。
-- 商店发行版本的隐私联系渠道为 `{{隐私联系邮箱}}`，运营主体为 `{{发行主体}}`。
+- 隐私联系渠道为公开的 GitHub Issues：<https://github.com/Boulea7/tracing-table-xr/issues>；发行方为 Boulea7（开源作者）。请勿在 Issue 中附上个人敏感信息。
 
 ## 8. 政策更新
 
@@ -67,12 +67,12 @@
 
 **Tracing Table (描图台)** is an open-source (MIT, Copyright (c) 2026 Boulea7) PICO spatial tracing tool (`dev.spacepro.tracing`, versionName 0.1.2) that overlays a reference image on a real paper, drawing board or wall in the headset's passthrough space so you can trace over it. Source: <https://github.com/Boulea7/tracing-table-xr>.
 
-**Store-release fields to be completed by the publisher before submission:** operator `{{发行主体}}`; privacy contact email `{{隐私联系邮箱}}`; effective date `{{生效日期}}`; age rating / guardian channel `{{适龄分级}}`.
+**Publisher and contact:** Boulea7 (open-source author); public GitHub Issues only (no real name, phone or email is requested); effective date 2026-12-04; the store age rating is set in the store questionnaire.
 
 - **Permissions.** The manifest declares only `com.picovr.permission.SPATIAL_DATA`. `aapt2 dump permissions` on the built debug APK shows that permission plus the auto-generated signature-level `dev.spacepro.tracing.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. There is no `INTERNET`, camera, microphone or storage permission, and the app source contains no networking code and no analytics/ads/crash SDK. `allowBackup="false"`.
 - **Reference images.** The app ships an original ginkgo line drawing. For your own image it uses the Android system file picker (Storage Access Framework, `ACTION_OPEN_DOCUMENT`, `image/*`) and can read only the single `content://` document you select. The image is decoded on-device with `ImageDecoder` (sRGB, long edge capped at 2048 px) for preview and spatial overlay; it is never uploaded or shared. Images opened via Android View/Share intents are used for that session only. For providers that support it, the app takes a persistable read grant and stores the document URI in app-private `SharedPreferences` so the last image (including a USB drive) can be re-read; replacing the image or choosing the bundled drawing releases the old grant and removes the stored URI.
 - **Spatial data.** The spatial stage (`TracePaperStage`, mixed style) opens only after you grant SPATIAL_DATA. The PICO Spatial SDK 6.3.4 supplies indexed plane geometry (`PlaneTrackingManager`) and head pose (`HMDTrackingProvider`), used to aim the open-center reticle and record the paper's top-left, top-right and bottom-left corners on a countdown, then place and update the translucent overlay in metric coordinates. The app does not stream camera frames or record/save room imagery; PICO system services and the SDK operate under PICO's own privacy policy and device settings. Denying the permission keeps the picker available; the app can route you to its system settings to grant it later. Stale poses (>300 ms), removed anchors, uncovered calibration points or a >1 mm baseline shift clear the overlay.
 - **Local data and deletion.** The only persistent user-related state is the last selected document URI (when a persistent grant exists). Clearing app data or uninstalling removes it and all app-private state; it never deletes your original files. There is no account, server, sync or export.
 - **Third parties.** `app/src/main/kotlin/dev/spacepro/measure/Geometry.kt` is vendored verbatim from the MIT-licensed `pico-space-pro-kit` `spatial-measure` example at commit `114d087` (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). PICO Spatial SDK 6.3.4 and AndroidX/Compose libraries are resolved from public Maven repositories at build time.
-- **Minors.** A general drawing/craft tool with no community, publishing, account or payment features and no collection of minors' data; the store age rating is the publisher's `{{适龄分级}}`.
-- **Contact.** Source issues: <https://github.com/Boulea7/tracing-table-xr/issues>. Store-release privacy contact: `{{隐私联系邮箱}}`; operator: `{{发行主体}}`.
+- **Minors.** A general drawing/craft tool with no community, publishing, account or payment features and no collection of minors' data; the store age rating is set in the store questionnaire.
+- **Contact.** Public issues: <https://github.com/Boulea7/tracing-table-xr/issues>; publisher: Boulea7 (open-source author). Please do not post personal data in an issue.

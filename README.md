@@ -104,7 +104,7 @@ echo "sdk.dir=$HOME/Library/Android/sdk" > local.properties
 
 ## 隐私与许可
 
-- 隐私政策：[PRIVACY.md](PRIVACY.md)（中文全文 + English），与 Manifest 权限和代码行为一致；商店发行方待填字段以 `{{发行主体}}` 等占位保留。
+- 隐私政策：[PRIVACY.md](PRIVACY.md)（中文全文 + English），与 Manifest 权限和代码行为一致；发行方与联系渠道为 GitHub 作者与公开 Issues。
 - 应用代码以 [MIT License](LICENSE) 发布，Copyright (c) 2026 Boulea7。
 - Vendored 的 `Geometry.kt` 同为 MIT（Copyright (c) 2026 Boulea7，源自 pico-space-pro-kit 提交 `114d087`），声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 - 问题反馈：<https://github.com/Boulea7/tracing-table-xr/issues>
